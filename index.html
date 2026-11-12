@@ -169,6 +169,7 @@ html,body{overscroll-behavior-y:none}
 .s.isev,.cs.isev{background:var(--evbg);border-top-color:var(--evline);border-right-color:var(--evline);border-bottom-color:var(--evline)}
 .proj{text-decoration:none}
 .projname{font-size:.8rem;overflow-wrap:anywhere}
+.mhead{grid-column:1/-1;margin:8px 0 0;font-family:var(--display);font-size:1.15rem;color:var(--cc);text-transform:capitalize;border-bottom:2px solid var(--line);padding-bottom:4px}
 </style>
 </head>
 <body>
@@ -480,12 +481,15 @@ function showViews(){const sr=view>=0&&PAGES[view]==="?";
 function renderPage(){if(view<0)return;if(PAGES[view]==="?")renderSearch();else renderCls()}
 function renderCls(){
   const c=PAGES[view];const now=new Date();
-  const next=ALL.filter(s=>s.cls===c&&new Date(s.date.getTime()+55*60000)>now).slice(0,N_NEXT);
+  const next=ALL.filter(s=>s.cls===c&&new Date(s.date.getTime()+55*60000)>now); /* toutes les séances restantes de l’année */
   clsView.style.setProperty("--cc","var(--c"+c+")");
-  clsView.innerHTML=`<div class="chead"><span class="cname">${c}</span><span class="csub">Prochaines séances</span></div>`;
+  clsView.innerHTML=`<div class="chead"><span class="cname">${c}</span><span class="csub">${next.length} séance${next.length>1?"s":""} à venir</span></div>`;
   const list=document.createElement("div");list.className="clist";
   if(!next.length)list.innerHTML='<div class="empty">Plus aucune séance prévue.</div>';
-  next.forEach((s,i)=>{const d=s.date,wd=d.getDay();const el=document.createElement("div");
+  let mois="";
+  next.forEach((s,i)=>{const d=s.date,wd=d.getDay();
+    const m=MOIS[d.getMonth()]+" "+d.getFullYear();if(m!==mois){mois=m;const t=document.createElement("h3");t.className="mhead";t.textContent=m;list.appendChild(t)}
+    const el=document.createElement("div");
     el.className="cs"+(i===0?" next":"")+(s.ev?" isev":s.int?" isint":"");el.style.setProperty("--dc","var(--"+(DCOL[wd]||"lun")+")");
     el.innerHTML=`${i===0?'<span class="tag">Prochaine séance</span>':""}
       <div class="row"><span class="dlabel">${DNAMES[wd]} <b>${pad(d.getDate())}/${pad(d.getMonth()+1)}</b></span><span class="room">Salle <b>${s.room}</b></span></div>
