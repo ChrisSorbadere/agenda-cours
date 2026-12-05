@@ -45,7 +45,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px
 header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
 h1{font-family:var(--display);font-size:clamp(1.5rem,4vw,2.1rem);margin:0;text-wrap:balance}
 .range{color:var(--muted);font-variant-numeric:tabular-nums}
-.nav{display:flex;gap:6px;flex-wrap:nowrap;width:100%;max-width:340px}
+.nav{display:flex;gap:6px;flex-wrap:nowrap;width:100%;max-width:380px}
 .nav button{flex:1 1 0;min-width:0;font-size:1.15rem;line-height:1;padding:7px 0;text-align:center}
 button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:8px 14px}
 button:hover{border-color:var(--muted)}
@@ -93,7 +93,7 @@ button:focus-visible{outline:3px solid var(--lun);outline-offset:2px}
 @keyframes sl{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}
 @keyframes sr{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.slide-l,.slide-r{animation:none}}
-body{touch-action:pan-y}
+body{touch-action:pan-y pinch-zoom}
 [hidden]{display:none!important}
 html,body{overscroll-behavior-y:none}
 .s,.cs{cursor:pointer;transition:transform .1s}
@@ -167,9 +167,10 @@ html,body{overscroll-behavior-y:none}
 @container (max-width:250px){.nxt .nl,.nxt .nw{display:none}.nxt .ns{display:inline}}
 .s.isint,.cs.isint{background:var(--intbg);border-top-color:var(--intline);border-right-color:var(--intline);border-bottom-color:var(--intline)}
 .s.isev,.cs.isev{background:var(--evbg);border-top-color:var(--evline);border-right-color:var(--evline);border-bottom-color:var(--evline)}
-.proj{text-decoration:none}
+a.btn,.proj{text-decoration:none}
 .projname{font-size:.8rem;overflow-wrap:anywhere}
 .mhead{grid-column:1/-1;margin:8px 0 0;font-family:var(--display);font-size:1.15rem;color:var(--cc);text-transform:capitalize;border-bottom:2px solid var(--line);padding-bottom:4px}
+.schoolcal{width:100%;max-width:900px;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
 </style>
 </head>
 <body>
@@ -189,6 +190,7 @@ html,body{overscroll-behavior-y:none}
       <button id="now" type="button" title="Cette semaine" aria-label="Cette semaine">⏺️</button>
       <button id="next" type="button" title="Semaine suivante" aria-label="Semaine suivante">⏩</button>
       <button id="calBtn" type="button" title="Afficher Google Agenda" aria-label="Afficher Google Agenda" aria-pressed="false">📅</button>
+      <button id="schoolCal" type="button" title="Calendrier scolaire" aria-label="Calendrier scolaire">🏫</button>
       <button id="gear" type="button" title="Paramètres" aria-label="Paramètres">⚙️</button>
     </div>
   </header>
@@ -599,6 +601,20 @@ window.addEventListener("popstate",closeDetail);
 /* ---- Fichier de projection (recherche Drive) ---- */
 function projName(s){return "Seance_"+s.mat+s.num+"_"+s.cls[0]+"e_PROJECTION"}
 function projUrl(s){return "https://drive.google.com/drive/search?q="+encodeURIComponent('"'+projName(s)+'"')+(CFG.projAcct?"&authuser="+encodeURIComponent(CFG.projAcct):"")}
+
+/* ---- Calendrier scolaire ---- */
+document.getElementById("schoolCal").onclick=()=>{
+  lastFocus=document.getElementById("schoolCal");
+  detailEl.style.setProperty("--cc","var(--lun)");
+  detailEl.innerHTML=`<div class="dtop"><button type="button" class="back" id="back" aria-label="Retour">←</button><span class="dcls" style="font-size:clamp(1.4rem,6vw,2rem)">Calendrier scolaire 2026-2027</span></div>
+    <div class="btns"><a class="btn primary" href="calendrier-2026-2027.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a></div>
+    <p class="hint">Écarte deux doigts sur l’image pour zoomer. Vert : vacances et jours fériés · orange : week-ends.</p>
+    <img class="schoolcal" src="calendrier-2026-2027.png" alt="Calendrier scolaire 2026-2027 du Lycée Molière de Saragosse" width="1654" height="2339">`;
+  document.getElementById("back").onclick=()=>history.back();
+  if(!inDetail){history.pushState({detail:1},"");inDetail=true}
+  mainView.style.display="none";clsView.hidden=true;srchView.hidden=true;dotsEl.style.visibility="hidden";hintEl.hidden=true;detailEl.hidden=false;
+  window.scrollTo(0,0);
+};
 
 /* ---- Paramètres ---- */
 function openSettings(){
