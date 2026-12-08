@@ -1,4 +1,4 @@
-const CACHE="agenda-cours-v23";
+const CACHE="agenda-cours-v24";
 const FILES=["./","index.html","contenus.js","seances.json","xlsx.full.min.js","manifest.webmanifest","favicon.png","icon-maskable-512.png","icon-192.png","icon-512.png","calendrier-2026-2027.png","calendrier-2026-2027.pdf"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith("agenda-cours-")&&n!==CACHE).map(n=>caches.delete(n)))));self.clients.claim()});

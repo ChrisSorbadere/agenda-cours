@@ -171,6 +171,7 @@ a.btn,.proj{text-decoration:none}
 .projname{font-size:.8rem;overflow-wrap:anywhere}
 .mhead{grid-column:1/-1;margin:8px 0 0;font-family:var(--display);font-size:1.15rem;color:var(--cc);text-transform:capitalize;border-bottom:2px solid var(--line);padding-bottom:4px}
 .schoolcal{width:100%;max-width:900px;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.fields textarea{min-width:0;width:100%;box-sizing:border-box;font:inherit;font-size:.85rem;font-family:ui-monospace,monospace;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);resize:vertical}
 </style>
 </head>
 <body>
@@ -622,6 +623,21 @@ document.getElementById("schoolCal").onclick=()=>{
   window.scrollTo(0,0);
 };
 
+/* ---- Sauvegarde / restauration des réglages ---- */
+function bkCode(){return "AC1:"+btoa(unescape(encodeURIComponent(JSON.stringify(CFG))))}
+function bkSettings(){
+  const ta=document.getElementById("bk-code"),msg=document.getElementById("bk-msg");
+  const say2=(t,ok)=>{msg.textContent=t;msg.className="msg "+(ok?"ok":"err")};
+  document.getElementById("bk-copy").onclick=async()=>{const c=bkCode();ta.value=c;
+    try{await navigator.clipboard.writeText(c);say2("✔ Code copié. Colle-le dans une note privée (il contient le mot de passe de ton script).",true)}
+    catch(e){ta.focus();ta.select();say2("Le code est affiché ci-dessus : sélectionne-le et copie-le.",true)}};
+  document.getElementById("bk-restore").onclick=()=>{const v=ta.value.trim();
+    try{if(!v.startsWith("AC1:"))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));if(!o||typeof o!=="object")throw 0;
+      Object.assign(CFG,o);CFG.cal=Object.assign({on:false,url:"",key:"",ids:[],list:[]},o.cal||{});saveCfg();CALC={weeks:{}};saveCalc();
+      openSettings();document.getElementById("bk-msg").textContent="✔ Réglages restaurés.";document.getElementById("bk-msg").className="msg ok"}
+    catch(e){say2("✘ Code non reconnu : il doit commencer par AC1: et être copié en entier.",false)}};
+}
+
 /* ---- Paramètres ---- */
 function openSettings(){
   detailEl.style.setProperty("--cc","var(--fg)");
@@ -645,6 +661,12 @@ function openSettings(){
     <p class="msg" id="cal-msg" role="status"></p>
     <div class="callist" id="cal-list"></div>
     <p class="hint">L’adresse et le mot de passe restent sur cet appareil. Mise en place : voir le guide « Afficher Google Agenda dans Agenda Cours ».</p></section>
+  <section class="set"><h3>Sauvegarde des réglages</h3>
+    <p class="hint">Garde un code de sauvegarde (symboles, Google Agenda avec son mot de passe, compte des projections) dans un endroit sûr, par exemple Google Keep. Pour tout récupérer ici ou sur un autre appareil, colle-le puis touche « Restaurer ».</p>
+    <div class="btns"><button type="button" class="btn primary" id="bk-copy">Copier mon code de sauvegarde</button></div>
+    <div class="fields"><label class="full">Code de sauvegarde<textarea id="bk-code" rows="3" spellcheck="false" placeholder="Colle ici un code commençant par AC1:"></textarea></label></div>
+    <div class="btns"><button type="button" class="btn" id="bk-restore">Restaurer</button></div>
+    <p class="msg" id="bk-msg" role="status"></p></section>
   <section class="set"><h3>Projections</h3>
     <p class="hint">Le bouton « 📽️ Ouvrir la projection » d’une séance cherche dans Google Drive le fichier Seance_HG05_5e_PROJECTION.docx correspondant.</p>
     <div class="fields"><label class="full">Compte Google où sont les fichiers (facultatif)<input id="projAcct" type="email" autocomplete="off" value="${esc(CFG.projAcct)}" placeholder="ex. prenom.nom@gmail.com"></label></div>
@@ -666,7 +688,7 @@ function openSettings(){
     const id=q.dataset.target,v=b.dataset.v!=null?b.dataset.v:b.textContent;document.getElementById(id).value=v;CFG[id]=v;saveCfg();pv()}));
   document.getElementById("file").addEventListener("change",e=>{const f=e.target.files[0];if(f)importFile(f);e.target.value=""});
   const r=document.getElementById("reset");if(r)r.onclick=()=>{try{localStorage.removeItem(LS+"donnees")}catch(e){}chooseData();openSettings();say("Version en ligne rétablie.",true)};
-  pv();calSettings();
+  pv();calSettings();bkSettings();
   document.getElementById("back").onclick=()=>history.back();
   if(!inDetail){history.pushState({detail:1},"");inDetail=true}
   mainView.style.display="none";clsView.hidden=true;srchView.hidden=true;dotsEl.style.visibility="hidden";hintEl.hidden=true;detailEl.hidden=false;
@@ -816,6 +838,8 @@ async function fetchPublished(){try{
   try{localStorage.setItem(LS+"publie",JSON.stringify(j))}catch(e){}
   chooseData();if(!inDetail){render();renderPage()}}catch(e){}}
 fetchPublished();
+/* Demande à Chrome de ne pas effacer les données de l’appli quand il fait de la place */
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")fetchPublished()});
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 </script>
