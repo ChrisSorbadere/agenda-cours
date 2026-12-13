@@ -716,10 +716,10 @@ function parseRows(rows){
   if(hi<0||col.date==null||col.se==null||col.cl==null||col.cr==null)throw new Error("Onglet « Séances » introuvable ou colonnes manquantes (Date, Créneau, Séance, Classe).");
   const out=[];let skipped=0;
   for(let i=hi+1;i<rows.length;i++){const r=rows[i]||[];if(!r.length||r.every(c=>c==null||c===""))continue;
-    const k=parseDate(r[col.date],y0),se=String(r[col.se]??"").match(/^\s*(HG|EMC)\s*0*(\d+)/i),cr=String(r[col.cr]??"").match(/(\d{1,2})\s*[hH:]\s*(\d{2})(?:\s*[-–à]+\s*(\d{1,2})\s*[hH:]\s*(\d{2}))?/),cl=String(r[col.cl]??"").trim().toUpperCase();
+    const k=parseDate(r[col.date],y0),se=String(r[col.se]??"").match(/^\s*(HG|EMC)\s*(?:0*(\d+)|[-–_\s]+(\S.*?))\s*$/i),cr=String(r[col.cr]??"").match(/(\d{1,2})\s*[hH:]\s*(\d{2})(?:\s*[-–à]+\s*(\d{1,2})\s*[hH:]\s*(\d{2}))?/),cl=String(r[col.cl]??"").trim().toUpperCase();
     if(!k||!se||!cr||!cl){skipped++;continue}
     const st=+cr[1]*60+ +cr[2],en=cr[3]?+cr[3]*60+ +cr[4]:st+55,ev=String(col.ev!=null?r[col.ev]??"":"");
-    out.push({k,h:+cr[1],m:+cr[2],start:hm(st),end:hm(en),mat:se[1].toUpperCase(),num:pad(+se[2]),cls:cl,room:String(col.sa!=null?r[col.sa]??"":"").trim()||"?",
+    out.push({k,h:+cr[1],m:+cr[2],start:hm(st),end:hm(en),mat:se[1].toUpperCase(),num:se[2]!=null?pad(+se[2]):se[3].toUpperCase(),cls:cl,room:String(col.sa!=null?r[col.sa]??"":"").trim()||"?",
       ev:/★|\*/.test(ev),int:/INT/i.test(ev),txt:col.co!=null?String(r[col.co]??"").trim():""});}
   return {out,skipped};
 }
