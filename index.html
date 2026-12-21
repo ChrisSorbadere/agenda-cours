@@ -20,7 +20,7 @@ body{margin:0}
   --c6A:#0e7c86; --c6B:#14a3a0; --c6C:#5cc2b3;
   --c5B:#b5446e; --c5C:#e07a5f;
   --hg:#1f3a5f; --hg-fg:#ffffff; --emc:#f2c14e; --emc-fg:#3a2a00;
-  --eval:#c62828; --evbg:#fdeeee; --evline:#f3c4c4; --intbg:#fdf7dc; --intline:#eedc9a;
+  --eval:#c62828; --evbg:#fdeeee; --evline:#f3c4c4; --intbg:#fdf7dc; --intline:#eedc9a; --sorbg:#c9f2cf; --sorline:#1f8f3a; --sorfg:#ffffff;
   --display:"Fraunces",Georgia,serif; --body:"Atkinson Hyperlegible",system-ui,sans-serif;
   color-scheme:light;
 }
@@ -29,14 +29,14 @@ body{margin:0}
   --lun:#7fb0ec; --mar:#6fd09a; --mer:#f0be5a; --jeu:#b99bea; --ven:#f08aa3;
   --lun-bg:#1c2a3b; --mar-bg:#1a2e23; --mer-bg:#33290f; --jeu-bg:#2a2139; --ven-bg:#371d25;
   --c6A:#2bb3bd; --c6B:#4fd1cc; --c6C:#8fe0d2; --c5B:#e07aa1; --c5C:#f2a088;
-  --hg:#9cc3f2; --hg-fg:#0f1d2e; --emc:#f2c14e; --emc-fg:#2a1e00; --eval:#ff7b7b; --evbg:#33201f; --evline:#5c3432; --intbg:#302a15; --intline:#5a4e22;
+  --hg:#9cc3f2; --hg-fg:#0f1d2e; --emc:#f2c14e; --emc-fg:#2a1e00; --eval:#ff7b7b; --evbg:#33201f; --evline:#5c3432; --intbg:#302a15; --intline:#5a4e22; --sorbg:#17401f; --sorline:#4fd06c; --sorfg:#06260e;
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#141917; --surface:#1d2421; --fg:#eef2ef; --muted:#a4afaa; --line:#2f3934;
   --lun:#7fb0ec; --mar:#6fd09a; --mer:#f0be5a; --jeu:#b99bea; --ven:#f08aa3;
   --lun-bg:#1c2a3b; --mar-bg:#1a2e23; --mer-bg:#33290f; --jeu-bg:#2a2139; --ven-bg:#371d25;
   --c6A:#2bb3bd; --c6B:#4fd1cc; --c6C:#8fe0d2; --c5B:#e07aa1; --c5C:#f2a088;
-  --hg:#9cc3f2; --hg-fg:#0f1d2e; --emc:#f2c14e; --emc-fg:#2a1e00; --eval:#ff7b7b; --evbg:#33201f; --evline:#5c3432; --intbg:#302a15; --intline:#5a4e22;
+  --hg:#9cc3f2; --hg-fg:#0f1d2e; --emc:#f2c14e; --emc-fg:#2a1e00; --eval:#ff7b7b; --evbg:#33201f; --evline:#5c3432; --intbg:#302a15; --intline:#5a4e22; --sorbg:#17401f; --sorline:#4fd06c; --sorfg:#06260e;
   color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.4;
@@ -166,6 +166,8 @@ html,body{overscroll-behavior-y:none}
 .nxt .ns{display:none}
 @container (max-width:250px){.nxt .nl,.nxt .nw{display:none}.nxt .ns{display:inline}}
 .s.isint,.cs.isint{background:var(--intbg);border-top-color:var(--intline);border-right-color:var(--intline);border-bottom-color:var(--intline)}
+.s.issor,.cs.issor{background:var(--sorbg);border-top-color:var(--sorline);border-right-color:var(--sorline);border-bottom-color:var(--sorline)}
+.badge.SORTIE{background:var(--sorline);color:var(--sorfg)}
 .s.isev,.cs.isev{background:var(--evbg);border-top-color:var(--evline);border-right-color:var(--evline);border-bottom-color:var(--evline)}
 a.btn,.proj{text-decoration:none}
 .projname{font-size:.8rem;overflow-wrap:anywhere}
@@ -418,6 +420,9 @@ function chooseData(){const imp=readLS("donnees"),pub=readLS("publie");
   else if(okP){setData(pub.list);SOURCE={...pub.meta,kind:"ligne"}}
   else{setData(builtin());SOURCE=null}}
 chooseData();
+/* Sortie scolaire : séance notée HG-SORTIE ou EMC-SORTIE dans le classeur, affichée en vert */
+function isSortie(s){return /^SORTIE/.test(s.num)}
+function badge(s){return isSortie(s)?`<span class="badge SORTIE">🚌 SORTIE</span>`:`<span class="badge ${s.mat}">${s.mat} ${s.num}</span>`}
 function mark(s){let o="";
   if(s.ev&&(CFG.evSym||CFG.evTxt))o+=`<span class="eval" title="Évaluation notée" aria-label="Évaluation notée">${esc(CFG.evSym)}${CFG.evTxt?'<span class="evtxt">'+esc(CFG.evTxt)+'</span>':""}</span>`;
   if(s.int&&(CFG.intSym||CFG.intTxt))o+=`<span class="eval" title="Interrogation de 5 min" aria-label="Interrogation de 5 min">${esc(CFG.intSym)}${CFG.intTxt?'<span class="evtxt">'+esc(CFG.intTxt)+'</span>':""}</span>`;
@@ -433,7 +438,7 @@ let home=new Date(base);
 function legend(){
   const ev=(CFG.evSym||CFG.evTxt)?esc(CFG.evSym+(CFG.evTxt?" "+CFG.evTxt:""))+" = évaluation notée · ":"";
   const it=(CFG.intSym||CFG.intTxt)?esc(CFG.intSym+(CFG.intTxt?" "+CFG.intTxt:""))+" = interrogation de 5 min · ":"";
-  document.getElementById("legend").innerHTML="Séances de 55 min · "+ev+it+"fond rose = évaluation, fond jaune pâle = interrogation · liseré = classe · badge bleu = HG, badge jaune = EMC · Données : "+
+  document.getElementById("legend").innerHTML="Séances de 55 min · "+ev+it+"fond rose = évaluation, fond jaune pâle = interrogation, fond vert = sortie scolaire · liseré = classe · badge bleu = HG, badge jaune = EMC · Données : "+
     (!SOURCE?"version intégrée à l’application":SOURCE.kind==="ligne"?"version en ligne du "+esc(SOURCE.publie):"fichier « "+esc(SOURCE.name)+" » importé sur cet appareil le "+esc(SOURCE.when))+".";
 }
 function render(){
@@ -462,9 +467,9 @@ function render(){
     const items=[...shown.map(s=>({t:s.h*60+s.m,s})),...timed.map(e=>({t:+e.debut.slice(11,13)*60+ +e.debut.slice(14,16),e}))].sort((a,b)=>a.t-b.t);
     items.forEach(({s,e})=>{if(e){ul.appendChild(evCard(e,d));return}
       const past=new Date(d.getFullYear(),d.getMonth(),d.getDate(),s.h,s.m+55)<today;
-      const el=document.createElement("div");el.className="s"+(past?" past":"")+(s.ev?" isev":s.int?" isint":"");el.style.setProperty("--cc","var(--c"+s.cls+")");
+      const el=document.createElement("div");el.className="s"+(past?" past":"")+(s.ev?" isev":s.int?" isint":isSortie(s)?" issor":"");el.style.setProperty("--cc","var(--c"+s.cls+")");
       el.innerHTML=`<div class="row"><span class="time">${s.start} – ${s.end}</span><span class="room">Salle <b>${esc(s.room)}</b></span></div>
-        <div class="row r2"><span class="who"><span class="cls">${s.cls}</span><span class="badge ${s.mat}">${s.mat} ${s.num}</span>${mark(s)}</span>${s.next?`<span class="nxt"><span class="nl">Prochain : </span><span class="ns" title="Prochain cours">→ </span><b><span class="nw">${JOURS3[s.next.date.getDay()]} </span>${pad(s.next.date.getDate())}/${pad(s.next.date.getMonth()+1)}</b></span>`:""}</div>`;
+        <div class="row r2"><span class="who"><span class="cls">${s.cls}</span>${badge(s)}${mark(s)}</span>${s.next?`<span class="nxt"><span class="nl">Prochain : </span><span class="ns" title="Prochain cours">→ </span><b><span class="nw">${JOURS3[s.next.date.getDay()]} </span>${pad(s.next.date.getDate())}/${pad(s.next.date.getMonth()+1)}</b></span>`:""}</div>`;
       clickable(el,s,d);ul.appendChild(el);
     });
     col.appendChild(ul);week.appendChild(col);
@@ -499,10 +504,10 @@ function renderCls(){
   next.forEach((s,i)=>{const d=s.date,wd=d.getDay();
     const m=MOIS[d.getMonth()]+" "+d.getFullYear();if(m!==mois){mois=m;const t=document.createElement("h3");t.className="mhead";t.textContent=m;list.appendChild(t)}
     const el=document.createElement("div");
-    el.className="cs"+(i===0?" next":"")+(s.ev?" isev":s.int?" isint":"");el.style.setProperty("--dc","var(--"+(DCOL[wd]||"lun")+")");
+    el.className="cs"+(i===0?" next":"")+(s.ev?" isev":s.int?" isint":isSortie(s)?" issor":"");el.style.setProperty("--dc","var(--"+(DCOL[wd]||"lun")+")");
     el.innerHTML=`${i===0?'<span class="tag">Prochaine séance</span>':""}
       <div class="row"><span class="dlabel">${DNAMES[wd]} <b>${pad(d.getDate())}/${pad(d.getMonth()+1)}</b></span><span class="room">Salle <b>${s.room}</b></span></div>
-      <div class="row"><span class="time">${s.start} – ${s.end}</span><span class="who"><span class="badge ${s.mat}">${s.mat} ${s.num}</span>${mark(s)}</span></div>`;
+      <div class="row"><span class="time">${s.start} – ${s.end}</span><span class="who">${badge(s)}${mark(s)}</span></div>`;
     clickable(el,s,s.date);list.appendChild(el)});
   clsView.appendChild(list);
 }
@@ -564,10 +569,10 @@ function searchResults(){
   const box=document.getElementById("f-res");box.innerHTML="";
   document.getElementById("f-count").textContent=res.length?res.length+" séance"+(res.length>1?"s":""):"Aucune séance ne correspond.";
   res.slice(0,200).forEach(s=>{const d=s.date,wd=d.getDay();const el=document.createElement("div");
-    el.className="cs"+(new Date(d.getTime()+55*60000)<now?" past":"")+(s.ev?" isev":s.int?" isint":"");el.style.setProperty("--dc","var(--c"+s.cls+")");el.style.setProperty("--cc","var(--c"+s.cls+")");
+    el.className="cs"+(new Date(d.getTime()+55*60000)<now?" past":"")+(s.ev?" isev":s.int?" isint":isSortie(s)?" issor":"");el.style.setProperty("--dc","var(--c"+s.cls+")");el.style.setProperty("--cc","var(--c"+s.cls+")");
     const t=texteDe(s).replace(/^\((G|H)\)\s*/,"").split(/\s+—\s+/)[0];
     el.innerHTML=`<div class="row"><span class="dlabel" style="color:var(--${DCOL[wd]||"lun"})">${DNAMES[wd]} <b>${pad(d.getDate())}/${pad(d.getMonth()+1)}</b></span><span class="room">Salle <b>${esc(s.room)}</b></span></div>
-      <div class="row"><span class="time">${s.start} – ${s.end}</span><span class="who"><span class="cls" style="font-size:1.15rem">${s.cls}</span><span class="badge ${s.mat}">${s.mat} ${s.num}</span>${mark(s)}</span></div>
+      <div class="row"><span class="time">${s.start} – ${s.end}</span><span class="who"><span class="cls" style="font-size:1.15rem">${s.cls}</span>${badge(s)}${mark(s)}</span></div>
       <div class="ctxt">${esc(t)}</div>`;
     clickable(el,s,d);box.appendChild(el)});
   if(res.length>200){const m=document.createElement("div");m.className="empty";m.textContent="200 premières séances affichées : affine les filtres.";box.appendChild(m)}
@@ -589,7 +594,7 @@ function openDetail(s,d){
   const wd=d.getDay();
   detailEl.style.setProperty("--cc","var(--c"+s.cls+")");detailEl.style.setProperty("--dc","var(--"+(DCOL[wd]||"lun")+")");
   detailEl.innerHTML=`<div class="dtop"><button type="button" class="back" id="back" aria-label="Retour">←</button>
-      <span class="dcls">${s.cls}</span><span class="badge ${s.mat}">${s.mat} ${s.num}</span>${mark(s)}</div>
+      <span class="dcls">${s.cls}</span>${badge(s)}${mark(s)}</div>
     <div class="dmeta"><span class="dday">${DNAMES[wd]} ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}</span><span><b>${s.start} – ${s.end}</b></span><span>Salle <b>${s.room}</b></span></div>
     <div><div class="disc">${disc}</div><h2 class="dtitle">${esc(title)}</h2></div>
     <div class="btns"><a class="btn primary proj" href="${projUrl(s)}" target="_blank" rel="noopener">📽️ Ouvrir la projection</a></div>
