@@ -15,10 +15,11 @@ body{margin:0}
 /* Layout : bandeau de navigation, puis 5 colonnes jour (empilées sur téléphone) */
 :root{
   --bg:#f6f7f4; --surface:#ffffff; --fg:#1d2321; --muted:#5d6763; --line:#dde2de;
-  --lun:#2f6fb7; --mar:#2e8a57; --mer:#c98a12; --jeu:#7a4fb5; --ven:#c4415f;
+  --lun:#2f6fb7; --mar:#2e8a57; --mer:#946100; --jeu:#7a4fb5; --ven:#c4415f;
   --lun-bg:#e6eef8; --mar-bg:#e4f2ea; --mer-bg:#fbf1dc; --jeu-bg:#efe8f8; --ven-bg:#f9e5ea;
   --c6A:#0e7c86; --c6B:#14a3a0; --c6C:#5cc2b3;
   --c5B:#b5446e; --c5C:#e07a5f;
+  --t6A:#0e7c86; --t6B:#0b7d74; --t6C:#26786a; --t5B:#b5446e; --t5C:#b34a2d; /* mêmes teintes, assez foncées pour le texte */
   --hg:#1f3a5f; --hg-fg:#ffffff; --emc:#f2c14e; --emc-fg:#3a2a00;
   --eval:#c62828; --evbg:#ffd0d0; --evline:#d32f2f; --intbg:#ffec94; --intline:#c79300; --sorbg:#c9f2cf; --sorline:#1f8f3a; --sorfg:#ffffff;
   --display:"Fraunces",Georgia,serif; --body:"Atkinson Hyperlegible",system-ui,sans-serif;
@@ -29,6 +30,7 @@ body{margin:0}
   --lun:#7fb0ec; --mar:#6fd09a; --mer:#f0be5a; --jeu:#b99bea; --ven:#f08aa3;
   --lun-bg:#1c2a3b; --mar-bg:#1a2e23; --mer-bg:#33290f; --jeu-bg:#2a2139; --ven-bg:#371d25;
   --c6A:#2bb3bd; --c6B:#4fd1cc; --c6C:#8fe0d2; --c5B:#e07aa1; --c5C:#f2a088;
+  --t6A:#2bb3bd; --t6B:#4fd1cc; --t6C:#8fe0d2; --t5B:#e07aa1; --t5C:#f2a088;
   --hg:#9cc3f2; --hg-fg:#0f1d2e; --emc:#f2c14e; --emc-fg:#2a1e00; --eval:#ff7b7b; --evbg:#571d20; --evline:#ff6b6b; --intbg:#4a3d08; --intline:#f2c531; --sorbg:#17401f; --sorline:#4fd06c; --sorfg:#06260e;
   color-scheme:dark}}
 :root[data-theme="dark"]{
@@ -36,6 +38,7 @@ body{margin:0}
   --lun:#7fb0ec; --mar:#6fd09a; --mer:#f0be5a; --jeu:#b99bea; --ven:#f08aa3;
   --lun-bg:#1c2a3b; --mar-bg:#1a2e23; --mer-bg:#33290f; --jeu-bg:#2a2139; --ven-bg:#371d25;
   --c6A:#2bb3bd; --c6B:#4fd1cc; --c6C:#8fe0d2; --c5B:#e07aa1; --c5C:#f2a088;
+  --t6A:#2bb3bd; --t6B:#4fd1cc; --t6C:#8fe0d2; --t5B:#e07aa1; --t5C:#f2a088;
   --hg:#9cc3f2; --hg-fg:#0f1d2e; --emc:#f2c14e; --emc-fg:#2a1e00; --eval:#ff7b7b; --evbg:#571d20; --evline:#ff6b6b; --intbg:#4a3d08; --intline:#f2c531; --sorbg:#17401f; --sorline:#4fd06c; --sorfg:#06260e;
   color-scheme:dark}
 *{box-sizing:border-box}
@@ -73,6 +76,10 @@ button:focus-visible{outline:3px solid var(--lun);outline-offset:2px}
 .eval{font-size:1.2rem;line-height:1}
 .who{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .holiday{grid-column:1/-1;background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:28px;text-align:center;color:var(--muted)}
+.reprise{display:grid;gap:4px;justify-items:center;width:100%;margin-top:14px;padding:16px;border:2px solid var(--lun);border-radius:12px;color:var(--fg)}
+.reprise small{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.reprise b{font-family:var(--display);font-size:1.5rem}
+#majBand{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;max-width:560px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:10px 16px;border-radius:12px;border:0;background:var(--fg);color:var(--bg);box-shadow:0 4px 16px rgba(0,0,0,.3)}
 .legend{font-size:.85rem;color:var(--muted)}
 .lvl{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .view-cls{display:grid;gap:14px}
@@ -208,6 +215,7 @@ a.btn,.proj{text-decoration:none}
 
 <script src="contenus.js"></script>
 <script>
+const VERSION="2.0.0"; /* à incrémenter avec version.json et CACHE (sw.js) */
 const RAW=`04/09|10h00 HG01 6C 203
 07/09|10h00 HG01 5B 216 · 11h10 EMC01 6C 204 · 12h10 HG01 6B 204 · 14h00 HG01 5C 214 · 15h00 HG01 6A 214
 08/09|09h00 HG02 6A 203 · 10h00 HG02 5C 203 · 14h00 HG02 5B 220 · 15h00 EMC01 6B 220 · 16h00 HG02 6C 220
@@ -363,6 +371,8 @@ const RAW=`04/09|10h00 HG01 6C 203
 
 const CLASSES=["6A","6B","6C","5B","5C"];
 const DAYS=[["Lundi","lun"],["Mardi","mar"],["Mercredi","mer"],["Jeudi","jeu"],["Vendredi","ven"]];
+const DNAMES=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const pad=n=>String(n).padStart(2,"0");
 const JOURS3=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -386,7 +396,7 @@ function setData(list){
   Object.keys(byDay).forEach(k=>byDay[k].sort((a,b)=>a.h*60+a.m-(b.h*60+b.m)));
   Object.keys(byDay).sort().forEach(k=>{const [y,mo,da]=k.split("-").map(Number);
     byDay[k].forEach(s=>{s.date=new Date(y,mo-1,da,s.h,s.m);ALL.push(s)})});
-  const last={};ALL.forEach(s=>{s.next=null;if(last[s.cls])last[s.cls].next=s;last[s.cls]=s}); /* prochain cours de la même classe */
+  const suiv={};for(let i=ALL.length-1;i>=0;i--){const s=ALL[i];s.next=suiv[s.cls]||null;if(!isSortie(s))suiv[s.cls]=s} /* prochain cours de la même classe, sorties scolaires exclues */
 }
 /* Réglages et données importées, conservés sur cet appareil */
 /* Stockage : clés propres à Agenda Cours (le domaine chrissorbadere.github.io est partagé avec d'autres applis) */
@@ -411,14 +421,13 @@ var calBusy=null,calErr="";
 function calReady(){return !!(CFG.cal.url&&CFG.cal.key)}
 function calOn(){return CFG.cal.on&&calReady()}
 function saveCfg(){try{localStorage.setItem(LS+"reglages",JSON.stringify(CFG))}catch(e){}}
-/* Données : la plus récente entre la version en ligne (seances.json sur GitHub) et un fichier importé sur cet appareil */
+/* Données : la plus récente entre le classeur du dossier Drive, la version en ligne (seances.json sur GitHub) et un fichier importé sur cet appareil */
 function metaTs(m){if(!m)return 0;if(m.ts)return m.ts;const x=String(m.when||"").match(/(\d\d)\/(\d\d)\/(\d{4}) à (\d\d)h(\d\d)/);return x?new Date(+x[3],x[2]-1,+x[1],+x[4],+x[5]).getTime():0}
 function readLS(k){try{return JSON.parse(localStorage.getItem(LS+k)||"null")}catch(e){return null}}
-function chooseData(){const imp=readLS("donnees"),pub=readLS("publie");
-  const okI=imp&&Array.isArray(imp.list)&&imp.list.length,okP=pub&&Array.isArray(pub.list)&&pub.list.length;
-  if(okI&&(!okP||metaTs(imp.meta)>metaTs(pub.meta))){setData(imp.list);SOURCE={...imp.meta,kind:"import"}}
-  else if(okP){setData(pub.list);SOURCE={...pub.meta,kind:"ligne"}}
-  else{setData(builtin());SOURCE=null}}
+function chooseData(){
+  const c=[["publie","ligne"],["drive","drive"],["donnees","import"]].map(([k,kind])=>({d:readLS(k),kind})).filter(x=>x.d&&Array.isArray(x.d.list)&&x.d.list.length);
+  if(!c.length){setData(builtin());SOURCE=null;return}
+  const m=c.reduce((a,b)=>metaTs(b.d.meta)>metaTs(a.d.meta)?b:a);setData(m.d.list);SOURCE={...m.d.meta,kind:m.kind}}
 chooseData();
 /* Sortie scolaire : séance notée HG-SORTIE ou EMC-SORTIE dans le classeur, affichée en vert */
 function isSortie(s){return /^SORTIE/.test(s.num)}
@@ -439,7 +448,7 @@ function legend(){
   const ev=(CFG.evSym||CFG.evTxt)?esc(CFG.evSym+(CFG.evTxt?" "+CFG.evTxt:""))+" = évaluation notée · ":"";
   const it=(CFG.intSym||CFG.intTxt)?esc(CFG.intSym+(CFG.intTxt?" "+CFG.intTxt:""))+" = interrogation de 5 min · ":"";
   document.getElementById("legend").innerHTML="Séances de 55 min · "+ev+it+"fond rose = évaluation, fond jaune = interrogation, fond vert = sortie scolaire · liseré = classe · badge bleu = HG, badge jaune = EMC · Données : "+
-    (!SOURCE?"version intégrée à l’application":SOURCE.kind==="ligne"?"version en ligne du "+esc(SOURCE.publie):"fichier « "+esc(SOURCE.name)+" » importé sur cet appareil le "+esc(SOURCE.when))+".";
+    (!SOURCE?"version intégrée à l’application":SOURCE.kind==="ligne"?"version en ligne du "+esc(SOURCE.publie):SOURCE.kind==="drive"?"classeur Drive « "+esc(SOURCE.name)+" »":"fichier « "+esc(SOURCE.name)+" » importé sur cet appareil le "+esc(SOURCE.when))+" · Version "+VERSION+".";
 }
 function render(){
   legend();
@@ -448,12 +457,13 @@ function render(){
   document.getElementById("range").textContent="Du "+pad(base.getDate())+"/"+pad(base.getMonth()+1)+" au "+pad(end.getDate())+"/"+pad(end.getMonth()+1)+"/"+end.getFullYear();
   const isHome=key(base)===key(home);
   document.getElementById("title").textContent=isHome?"Ma semaine":"Semaine du "+pad(base.getDate())+"/"+pad(base.getMonth()+1);
-  let total=0;
+  const vide=!DAYS.some((_,i)=>(byDay[addDays(key(base),i)]||[]).length); /* semaine sans aucun cours */
   DAYS.forEach(([name,c],i)=>{
     const d=new Date(base);d.setDate(d.getDate()+i);
     if(isHome&&key(d)<key(today))return; /* jours déjà passés : masqués dans la semaine en cours */
-    const list=byDay[key(d)]||[];total+=list.length;
-    const evs=calOn()?calDay(key(d)):[];total+=evs.length;
+    const list=byDay[key(d)]||[];
+    const evs=calOn()?calDay(key(d)):[];
+    if(vide&&!evs.length)return; /* vacances : pas de colonnes vides */
     const col=document.createElement("section");col.className="day"+(key(d)===key(today)?" today":"");
     col.style.setProperty("--dc","var(--"+c+")");col.style.setProperty("--dbg","var(--"+c+"-bg)");
     col.innerHTML=`<div class="dhead"><span class="dname">${name}</span><span class="ddate">${pad(d.getDate())}/${pad(d.getMonth()+1)}</span></div>`;
@@ -464,25 +474,28 @@ function render(){
       allday.forEach(e=>{const b=document.createElement("button");b.type="button";b.className="gchip";b.style.setProperty("--gc",e.couleur||"var(--muted)");
         b.innerHTML=`📅 ${esc(e.titre)}`;b.onclick=()=>{lastFocus=b;openEvent(e)};band.appendChild(b)});col.appendChild(band)}
     if(!shown.length&&!timed.length) ul.innerHTML=`<div class="empty">${"Pas de cours"}</div>`;
-    const items=[...shown.map(s=>({t:s.h*60+s.m,s})),...timed.map(e=>({t:+e.debut.slice(11,13)*60+ +e.debut.slice(14,16),e}))].sort((a,b)=>a.t-b.t);
+    const items=[...shown.map(s=>({t:s.h*60+s.m,s})),...timed.map(e=>({t:e.debut.slice(0,10)<key(d)?0:+e.debut.slice(11,13)*60+ +e.debut.slice(14,16),e}))].sort((a,b)=>a.t-b.t);
     items.forEach(({s,e})=>{if(e){ul.appendChild(evCard(e,d));return}
       const past=new Date(d.getFullYear(),d.getMonth(),d.getDate(),s.h,s.m+55)<today;
       const el=document.createElement("div");el.className="s"+(past?" past":"")+(s.ev?" isev":s.int?" isint":isSortie(s)?" issor":"");el.style.setProperty("--cc","var(--c"+s.cls+")");
       el.innerHTML=`<div class="row"><span class="time">${s.start} – ${s.end}</span><span class="room">Salle <b>${esc(s.room)}</b></span></div>
-        <div class="row r2"><span class="who"><span class="cls">${s.cls}</span>${badge(s)}${mark(s)}</span>${s.next?`<span class="nxt"><span class="nl">Prochain : </span><span class="ns" title="Prochain cours">→ </span><b><span class="nw">${JOURS3[s.next.date.getDay()]} </span>${pad(s.next.date.getDate())}/${pad(s.next.date.getMonth()+1)}</b></span>`:""}</div>`;
+        <div class="row r2"><span class="who"><span class="cls" style="color:var(--t${s.cls})">${s.cls}</span>${badge(s)}${mark(s)}</span>${s.next?`<span class="nxt"><span class="nl">Prochain : </span><span class="ns" title="Prochain cours">→ </span><b><span class="nw">${JOURS3[s.next.date.getDay()]} </span>${pad(s.next.date.getDate())}/${pad(s.next.date.getMonth()+1)}</b></span>`:""}</div>`;
       clickable(el,s,d);ul.appendChild(el);
     });
     col.appendChild(ul);week.appendChild(col);
   });
   calStatus();
-  if(!total){const h=document.createElement("div");h.className="holiday";h.textContent="Aucune séance cette semaine (vacances ou hors année scolaire).";week.prepend(h)}
+  if(vide){const h=document.createElement("div");h.className="holiday";week.prepend(h);
+    const now=new Date(),r=ALL.find(s=>!isSortie(s)&&s.date>=base&&(!isHome||s.date>now));
+    if(!r){h.textContent="Aucun cours prévu après cette date."}
+    else{h.innerHTML=`<div>Pas de cours cette semaine</div><button type="button" class="reprise"><small>Reprise</small><b>${DNAMES[r.date.getDay()]} ${r.date.getDate()===1?"1er":r.date.getDate()} ${MOIS[r.date.getMonth()]}</b><span>${r.start} · <span class="cls" style="color:var(--t${r.cls})">${r.cls}</span> · ${esc(r.mat+" "+r.num)} · salle ${esc(r.room)}</span></button>`;
+      h.querySelector("button").onclick=()=>{base=monday(r.date);render();calLoad();window.scrollTo(0,0)}}}
 }
 document.getElementById("prev").onclick=()=>{base.setDate(base.getDate()-7);render();calLoad()};
 document.getElementById("next").onclick=()=>{base.setDate(base.getDate()+7);render();calLoad()};
 document.getElementById("now").onclick=()=>{base=new Date(home);render();calLoad()};
 render();
 /* ---- Vues par classe (geste gauche / droite) ---- */
-const DNAMES=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
 const DCOL=["","lun","mar","mer","jeu","ven",""];
 const N_NEXT=8;
 let view=-1;
@@ -497,15 +510,16 @@ function renderCls(){
   const c=PAGES[view];const now=new Date();
   const next=ALL.filter(s=>s.cls===c&&new Date(s.date.getTime()+55*60000)>now); /* toutes les séances restantes de l’année */
   clsView.style.setProperty("--cc","var(--c"+c+")");
-  clsView.innerHTML=`<div class="chead"><span class="cname">${c}</span><span class="csub">${next.length} séance${next.length>1?"s":""} à venir</span></div>`;
+  const cours=next.filter(s=>!isSortie(s)); /* une sortie scolaire reste affichée mais n’est pas un cours */
+  clsView.innerHTML=`<div class="chead"><span class="cname" style="color:var(--t${c})">${c}</span><span class="csub">${cours.length} séance${cours.length>1?"s":""} à venir</span></div>`;
   const list=document.createElement("div");list.className="clist";
   if(!next.length)list.innerHTML='<div class="empty">Plus aucune séance prévue.</div>';
   let mois="";
   next.forEach((s,i)=>{const d=s.date,wd=d.getDay();
-    const m=MOIS[d.getMonth()]+" "+d.getFullYear();if(m!==mois){mois=m;const t=document.createElement("h3");t.className="mhead";t.textContent=m;list.appendChild(t)}
+    const m=MOIS[d.getMonth()]+" "+d.getFullYear();if(m!==mois){mois=m;const t=document.createElement("h3");t.className="mhead";t.style.color="var(--t"+c+")";t.textContent=m;list.appendChild(t)}
     const el=document.createElement("div");
-    el.className="cs"+(i===0?" next":"")+(s.ev?" isev":s.int?" isint":isSortie(s)?" issor":"");el.style.setProperty("--dc","var(--"+(DCOL[wd]||"lun")+")");
-    el.innerHTML=`${i===0?'<span class="tag">Prochaine séance</span>':""}
+    el.className="cs"+(s===cours[0]?" next":"")+(s.ev?" isev":s.int?" isint":isSortie(s)?" issor":"");el.style.setProperty("--dc","var(--"+(DCOL[wd]||"lun")+")");
+    el.innerHTML=`${s===cours[0]?'<span class="tag" style="color:var(--t'+c+')">Prochaine séance</span>':""}
       <div class="row"><span class="dlabel">${DNAMES[wd]} <b>${pad(d.getDate())}/${pad(d.getMonth()+1)}</b></span><span class="room">Salle <b>${s.room}</b></span></div>
       <div class="row"><span class="time">${s.start} – ${s.end}</span><span class="who">${badge(s)}${mark(s)}</span></div>`;
     clickable(el,s,s.date);list.appendChild(el)});
@@ -529,7 +543,6 @@ document.addEventListener("touchend",e=>{if(tx===null)return;const t=e.changedTo
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&inDetail){history.back();return}if(e.target.closest&&e.target.closest("input,select,textarea"))return;if(e.key==="ArrowLeft")step(-1);else if(e.key==="ArrowRight")step(1)});
 drawDots();
 /* ---- Recherche de séances ---- */
-const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 let F={cls:"",mat:"",ev:"",mois:"",quand:"avenir",q:""};
 try{Object.assign(F,JSON.parse(localStorage.getItem(LS+"recherche")||"{}"))}catch(e){}
 function texteDe(s){return s.txt!=null?s.txt:contenu(s).texte}
@@ -572,7 +585,7 @@ function searchResults(){
     el.className="cs"+(new Date(d.getTime()+55*60000)<now?" past":"")+(s.ev?" isev":s.int?" isint":isSortie(s)?" issor":"");el.style.setProperty("--dc","var(--c"+s.cls+")");el.style.setProperty("--cc","var(--c"+s.cls+")");
     const t=texteDe(s).replace(/^\((G|H)\)\s*/,"").split(/\s+—\s+/)[0];
     el.innerHTML=`<div class="row"><span class="dlabel" style="color:var(--${DCOL[wd]||"lun"})">${DNAMES[wd]} <b>${pad(d.getDate())}/${pad(d.getMonth()+1)}</b></span><span class="room">Salle <b>${esc(s.room)}</b></span></div>
-      <div class="row"><span class="time">${s.start} – ${s.end}</span><span class="who"><span class="cls" style="font-size:1.15rem">${s.cls}</span>${badge(s)}${mark(s)}</span></div>
+      <div class="row"><span class="time">${s.start} – ${s.end}</span><span class="who"><span class="cls" style="font-size:1.15rem;color:var(--t${s.cls})">${s.cls}</span>${badge(s)}${mark(s)}</span></div>
       <div class="ctxt">${esc(t)}</div>`;
     clickable(el,s,d);box.appendChild(el)});
   if(res.length>200){const m=document.createElement("div");m.className="empty";m.textContent="200 premières séances affichées : affine les filtres.";box.appendChild(m)}
@@ -594,11 +607,11 @@ function openDetail(s,d){
   const wd=d.getDay();
   detailEl.style.setProperty("--cc","var(--c"+s.cls+")");detailEl.style.setProperty("--dc","var(--"+(DCOL[wd]||"lun")+")");
   detailEl.innerHTML=`<div class="dtop"><button type="button" class="back" id="back" aria-label="Retour">←</button>
-      <span class="dcls">${s.cls}</span>${badge(s)}${mark(s)}</div>
+      <span class="dcls" style="color:var(--t${s.cls})">${s.cls}</span>${badge(s)}${mark(s)}</div>
     <div class="dmeta"><span class="dday">${DNAMES[wd]} ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}</span><span><b>${s.start} – ${s.end}</b></span><span>Salle <b>${s.room}</b></span></div>
     <div><div class="disc">${disc}</div><h2 class="dtitle">${esc(title)}</h2></div>
-    <div class="btns"><a class="btn primary proj" href="${projUrl(s)}" target="_blank" rel="noopener">📽️ Ouvrir la projection</a></div>
-    <p class="hint projname">Fichier recherché dans Drive : ${esc(projName(s))}.docx</p>
+    ${isSortie(s)?"":`<div class="btns"><a class="btn primary proj" href="${projUrl(s)}" target="_blank" rel="noopener">📽️ Ouvrir la projection</a></div>
+    <p class="hint projname">Fichier recherché dans Drive : ${esc(projName(s))}.docx</p>`}
     ${parts.length?'<ul class="dparts">'+parts.map(p=>`<li class="${/^Cahier|^fiche/i.test(p)?"cahier":/not[ée]|ÉVALUATION|évaluation/.test(p)?"note":""}">${esc(p)}</li>`).join("")+"</ul>":""}
     ${c.int?`<div class="intbox"><b>Interrogation de 5 min /10</b> en début d’heure (filet de note du T${c.int}, avant le conseil ; remplace le rituel des 3 questions ce jour-là).</div>`:""}`;
   document.getElementById("back").onclick=()=>history.back();
@@ -606,7 +619,7 @@ function openDetail(s,d){
   mainView.style.display="none";clsView.hidden=true;srchView.hidden=true;dotsEl.style.visibility="hidden";hintEl.hidden=true;detailEl.hidden=false;
   window.scrollTo(0,0);document.getElementById("back").focus({preventScroll:true});
 }
-function closeDetail(){if(!inDetail)return;inDetail=false;render();calLoad();detailEl.hidden=true;dotsEl.style.visibility="";hintEl.hidden=false;
+function closeDetail(){if(!inDetail)return;inDetail=false;render();renderPage();calLoad();detailEl.hidden=true;dotsEl.style.visibility="";hintEl.hidden=false;
   showViews();if(lastFocus)lastFocus.focus({preventScroll:true})}
 window.addEventListener("popstate",closeDetail);
 
@@ -646,7 +659,7 @@ function bkSettings(){
 /* ---- Paramètres ---- */
 function openSettings(){
   detailEl.style.setProperty("--cc","var(--fg)");
-  const info=SOURCE&&SOURCE.kind==="ligne"?`Version en ligne du ${esc(SOURCE.publie)} (« ${esc(SOURCE.name)} ») : ${SOURCE.n} séances, du ${esc(SOURCE.from)} au ${esc(SOURCE.to)}. Elle arrive automatiquement sur tous tes appareils.`:SOURCE?`Fichier « ${esc(SOURCE.name)} » importé sur cet appareil le ${esc(SOURCE.when)} : ${SOURCE.n} séances, du ${esc(SOURCE.from)} au ${esc(SOURCE.to)}. Il ne vaut que pour cet appareil ; une version en ligne plus récente le remplacera.`:"Version intégrée à l’application (412 séances, 2026-2027).";
+  const info=SOURCE&&SOURCE.kind==="ligne"?`Version en ligne du ${esc(SOURCE.publie)} (« ${esc(SOURCE.name)} ») : ${SOURCE.n} séances, du ${esc(SOURCE.from)} au ${esc(SOURCE.to)}. Elle arrive automatiquement sur tous tes appareils.`:SOURCE&&SOURCE.kind==="drive"?`Classeur Drive « ${esc(SOURCE.name)} » du ${esc(SOURCE.when)} : ${SOURCE.n} séances, du ${esc(SOURCE.from)} au ${esc(SOURCE.to)}.`:SOURCE?`Fichier « ${esc(SOURCE.name)} » importé sur cet appareil le ${esc(SOURCE.when)} : ${SOURCE.n} séances, du ${esc(SOURCE.from)} au ${esc(SOURCE.to)}. Il ne vaut que pour cet appareil ; une version plus récente (Drive ou en ligne) le remplacera.`:"Version intégrée à l’application (412 séances, 2026-2027).";
   detailEl.innerHTML=`<div class="dtop"><button type="button" class="back" id="back" aria-label="Retour">←</button><span class="dcls">Paramètres</span></div>
   <section class="set"><h3>Fichier des séances</h3>
     <p class="hint">${info}</p>
@@ -655,8 +668,12 @@ function openSettings(){
     <p class="hint">L’application lit l’onglet « Séances » (colonnes Date, Créneau, Séance, Classe, Salle, Éval., Contenu).</p>
     <div class="btns"><label class="btn primary" for="file">Importer un fichier</label>
       <input type="file" id="file" accept=".xlsx,.xls,.ods,.csv" hidden>
-      ${SOURCE&&SOURCE.kind==="import"?'<button type="button" class="btn" id="reset">Revenir à la version en ligne</button>':""}</div>
+      ${SOURCE&&SOURCE.kind==="import"?'<button type="button" class="btn" id="reset">Retirer ce fichier</button>':""}</div>
     <p class="msg" id="msg" role="status"></p></section>
+  <section class="set"><h3>Classeur le plus récent dans Drive</h3>
+    <p class="hint">L’application regarde à l’ouverture et à chaque retour s’il y a un classeur plus récent dans ton dossier Drive (le dossier « Archives » est ignoré). Elle passe par le même script que Google Agenda.</p>
+    <p class="hint" id="drv-info"></p>
+    <div class="btns"><button type="button" class="btn" id="drv-now">Vérifier maintenant</button></div></section>
   <section class="set" id="set-cal"><h3>Google Agenda</h3>
     <p class="hint">Affiche les événements de tes agendas dans les colonnes de la semaine. Le bouton 📅 les montre ou les masque.</p>
     <label class="chk"><input type="checkbox" id="cal-on" ${CFG.cal.on?"checked":""}> Afficher les événements</label>
@@ -684,7 +701,11 @@ function openSettings(){
     <div class="fields"><label>Symbole<input id="intSym" maxlength="8" value="${esc(CFG.intSym)}" placeholder="aucun"></label>
       <label>Texte (facultatif)<input id="intTxt" maxlength="24" value="${esc(CFG.intTxt)}" placeholder="ex. INT"></label></div>
     <div class="quick" data-target="intSym">${["⏱️","✏️","🟡","❓"].map(e=>`<button type="button">${e}</button>`).join("")}<button type="button" data-v="">aucun</button></div></section>
-  <section class="set"><h3>Aperçu</h3><div class="s" id="prev-card" style="--cc:var(--c6A);cursor:default"></div></section>`;
+  <section class="set"><h3>Aperçu</h3><div class="s" id="prev-card" style="--cc:var(--c6A);cursor:default"></div></section>
+  <section class="set"><h3>Version de l’application</h3>
+    <p class="hint">Version ${VERSION}. Les mises à jour arrivent seules ; tes réglages sont conservés.</p>
+    <div class="btns"><button type="button" class="btn" id="maj-btn">Rechercher une mise à jour</button></div>
+    <p class="msg" id="maj-msg" role="status"></p></section>`;
   const pv=()=>{document.getElementById("prev-card").innerHTML=`<div class="row"><span class="time">10h00 – 10h55</span><span class="room">Salle <b>214</b></span></div>
     <div class="row"><span class="who"><span class="cls">6A</span><span class="badge HG">HG 19</span>${mark({ev:1})}</span><span class="who"><span class="badge EMC">EMC 05</span>${mark({int:1})}</span></div>`};
   document.getElementById("projAcct").addEventListener("input",e=>{CFG.projAcct=e.target.value.trim();saveCfg()});
@@ -692,8 +713,10 @@ function openSettings(){
   detailEl.querySelectorAll(".quick").forEach(q=>q.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
     const id=q.dataset.target,v=b.dataset.v!=null?b.dataset.v:b.textContent;document.getElementById(id).value=v;CFG[id]=v;saveCfg();pv()}));
   document.getElementById("file").addEventListener("change",e=>{const f=e.target.files[0];if(f)importFile(f);e.target.value=""});
-  const r=document.getElementById("reset");if(r)r.onclick=()=>{try{localStorage.removeItem(LS+"donnees")}catch(e){}chooseData();openSettings();say("Version en ligne rétablie.",true)};
-  pv();calSettings();bkSettings();
+  const r=document.getElementById("reset");if(r)r.onclick=()=>{try{localStorage.removeItem(LS+"donnees")}catch(e){}chooseData();openSettings();say("Fichier retiré : la version la plus récente est rétablie.",true)};
+  pv();calSettings();bkSettings();driveInfo();
+  document.getElementById("drv-now").onclick=()=>fetchDrive(true);
+  document.getElementById("maj-btn").onclick=majVerifier;
   document.getElementById("back").onclick=()=>history.back();
   if(!inDetail){history.pushState({detail:1},"");inDetail=true}
   mainView.style.display="none";clsView.hidden=true;srchView.hidden=true;dotsEl.style.visibility="hidden";hintEl.hidden=true;detailEl.hidden=false;
@@ -728,30 +751,63 @@ function parseRows(rows){
       ev:/★|\*/.test(ev),int:/INT/i.test(ev),txt:col.co!=null?String(r[col.co]??"").trim():""});}
   return {out,skipped};
 }
+async function lireClasseur(buf){
+  await loadXLSX();
+  const wb=XLSX.read(buf,{type:"array"});
+  const names=wb.SheetNames;const pick=names.find(n=>norm(n)==="seances");
+  const order=pick?[pick,...names.filter(n=>n!==pick)]:names;let res=null,err=null;
+  for(const n of order){try{res=parseRows(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null}));if(res.out.length)break}catch(e){err=e;res=null}}
+  if(!res||!res.out.length)throw err||new Error("Aucune séance trouvée dans ce fichier.");
+  return {list:res.out.sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:a.h*60+a.m-(b.h*60+b.m)),skipped:res.skipped}}
+function dateHeure(t){const d=new Date(t);return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()+" à "+pad(d.getHours())+"h"+pad(d.getMinutes())}
+function metaDe(name,ts,list){const fd=k=>k.split("-").reverse().join("/");return {name,ts,when:dateHeure(ts),n:list.length,from:fd(list[0].k),to:fd(list[list.length-1].k)}}
 async function importFile(f){
   say("Lecture du fichier…",true);
-  try{await loadXLSX();
-    const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
-    const names=wb.SheetNames;const pick=names.find(n=>norm(n)==="seances");
-    const order=pick?[pick,...names.filter(n=>n!==pick)]:names;let res=null,err=null;
-    for(const n of order){try{res=parseRows(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null}));if(res.out.length)break}catch(e){err=e;res=null}}
-    if(!res||!res.out.length)throw err||new Error("Aucune séance trouvée dans ce fichier.");
-    const list=res.out.sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:a.h*60+a.m-(b.h*60+b.m));
-    const fd=k=>k.split("-").reverse().join("/");const now=new Date();
-    const meta={name:f.name,ts:now.getTime(),when:pad(now.getDate())+"/"+pad(now.getMonth()+1)+"/"+now.getFullYear()+" à "+pad(now.getHours())+"h"+pad(now.getMinutes()),
-      n:list.length,from:fd(list[0].k),to:fd(list[list.length-1].k)};
+  try{const {list,skipped}=await lireClasseur(await f.arrayBuffer());
+    const meta=metaDe(f.name,Date.now(),list);
     try{localStorage.setItem(LS+"donnees",JSON.stringify({meta,list}))}catch(e){throw new Error("Impossible d’enregistrer les données sur cet appareil.")}
     chooseData();openSettings();
-    say(`✔ ${list.length} séances importées (du ${meta.from} au ${meta.to})${res.skipped?" · "+res.skipped+" ligne(s) ignorée(s)":""}.`,true);
+    say(`✔ ${list.length} séances importées (du ${meta.from} au ${meta.to})${skipped?" · "+skipped+" ligne(s) ignorée(s)":""}.`,true);
   }catch(e){say("✘ "+e.message+" Les données actuelles sont conservées.",false)}
 }
 
+/* ---- Classeur le plus récent du dossier Drive (par le script Apps Script) ---- */
+let drvBusy=false,drvLast=0;
+function driveInfo(){const p=document.getElementById("drv-info");if(!p)return;const e=readLS("driveEtat");
+  p.textContent=drvBusy?"Vérification en cours…":!calReady()?"Indique d’abord l’adresse du script et son mot de passe dans « Google Agenda » ci-dessous.":!e?"Pas encore vérifié.":(e.ok?"✔ ":"✘ ")+e.msg+" (vérifié le "+dateHeure(e.t)+")"}
+async function fetchDrive(force){
+  if(!calReady()||drvBusy||(!force&&Date.now()-drvLast<5*60000)){driveInfo();return}
+  drvBusy=true;drvLast=Date.now();driveInfo();
+  const prec=readLS("driveEtat")||{};let etat={...prec,...prec.res,t:Date.now()}; /* res : résultat de la dernière lecture d’un classeur */
+  try{
+    const j=await calCall({action:"classeur",vu:force?"":prec.v||""}),c=j.classeur;
+    if(!c){etat={ok:false,t:Date.now(),msg:"Ton script Google n’a pas encore cette fonction : remplace son code par la nouvelle version."}}
+    else if(!c.inchange){
+      const v=c.version;
+      try{
+        const {list,skipped}=await lireClasseur(Uint8Array.from(atob(c.contenu),x=>x.charCodeAt(0)));
+        if(list.length<ALL.length/2)throw new Error("il ne contient que "+list.length+" séances");
+        const meta=metaDe(c.nom,c.ts,list);
+        try{localStorage.setItem(LS+"drive",JSON.stringify({meta,list}))}catch(e){throw new Error("il ne peut pas être enregistré sur cet appareil")}
+        etat={ok:true,v,t:Date.now(),msg:"« "+c.nom+" » du "+meta.when+" : "+list.length+" séances"+(skipped?", "+skipped+" ligne(s) ignorée(s)":"")};
+        chooseData();if(!inDetail){render();renderPage()}
+      }catch(e){etat={ok:false,v,t:Date.now(),msg:"« "+c.nom+" » n’a pas été utilisé : "+e.message.replace(/\.$/,"")+". Les séances actuelles sont conservées."}}
+      etat.res={ok:etat.ok,msg:etat.msg};
+    }
+  }catch(e){etat={ok:false,v:prec.v,res:prec.res,t:Date.now(),msg:navigator.onLine===false?"Pas de connexion Internet.":e.message}}
+  drvBusy=false;try{localStorage.setItem(LS+"driveEtat",JSON.stringify(etat))}catch(e){}driveInfo();
+}
+
 /* ---- Google Agenda (facultatif, bouton 📅) ---- */
-function saveCalc(){const ks=Object.keys(CALC.weeks).sort();while(ks.length>12)delete CALC.weeks[ks.shift()];
+function saveCalc(){const ks=Object.keys(CALC.weeks).filter(k=>k!==key(home)).sort((a,b)=>CALC.weeks[a].t-CALC.weeks[b].t);while(ks.length>12)delete CALC.weeks[ks.shift()]; /* les semaines chargées il y a le plus longtemps partent d’abord, jamais la semaine en cours */
   try{localStorage.setItem(LS+"agenda",JSON.stringify(CALC))}catch(e){}}
 function addDays(k,n){const [y,m,d]=k.split("-").map(Number);return key(new Date(y,m-1,d+n))}
 function calDay(k){const d0=new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10));const wk=key(monday(d0));const w=CALC.weeks[wk];if(!w)return[];
-  return w.ev.filter(e=>e.journee?(e.debut.slice(0,10)<=k&&e.fin.slice(0,10)>=k):e.debut.slice(0,10)===k)}
+  return w.ev.filter(e=>{const a=e.debut.slice(0,10),b=e.fin.slice(0,10);
+    return a===k||(a<k&&(b>k||(b===k&&(e.journee||e.fin.slice(11,16)>"00:00"))))})}
+/* Horaire d’un événement pour un jour donné (il peut commencer avant ou finir après) */
+function evHeures(e,k){const h=t=>t.slice(11,16).replace(":","h"),a=e.debut.slice(0,10)<k,b=e.fin.slice(0,10)>k&&!(e.fin.slice(11,16)==="00:00"&&e.fin.slice(0,10)===addDays(k,1));
+  return a&&b?"Toute la journée":a?"Jusqu’à "+h(e.fin):b?"À partir de "+h(e.debut):h(e.debut)+" – "+h(e.fin)}
 async function calCall(params){
   const u=new URL(CFG.cal.url);u.searchParams.set("key",CFG.cal.key);Object.entries(params).forEach(([a,b])=>u.searchParams.set(a,b));
   const r=await fetch(u.toString(),{redirect:"follow"});if(!r.ok)throw new Error("Le script ne répond pas ("+r.status+").");
@@ -774,7 +830,7 @@ function calStatus(){const calBtn=document.getElementById("calBtn"),calStat=docu
   calStat.innerHTML=calBusy?"📅 Chargement de l’agenda…":calErr?("📅 Agenda : "+esc(calErr)+(w?" · affichage du "+hhmm(w.t):"")+act):w?("📅 Agenda à jour ("+hhmm(w.t)+")"+act):"📅 Agenda : pas encore chargé"+act;}
 function evCard(e,d){const el=document.createElement("div");el.className="gev";el.style.setProperty("--gc",e.couleur||"var(--muted)");
   const fin=new Date(e.fin.slice(0,10)+"T"+e.fin.slice(11,16));if(fin<today)el.classList.add("past");
-  const t=e.debut.slice(11,16).replace(":","h")+" – "+e.fin.slice(11,16).replace(":","h");
+  const t=evHeures(e,key(d));
   el.innerHTML=`<div class="row"><span class="gtime">📅 ${t}</span><span class="gcal">${esc(e.agenda)}</span></div><div class="gtitle">${esc(e.titre)}</div>${e.lieu?`<div class="gplace">${esc(e.lieu)}</div>`:""}`;
   el.tabIndex=0;el.setAttribute("role","button");const go=()=>{lastFocus=el;openEvent(e)};el.addEventListener("click",go);
   el.addEventListener("keydown",x=>{if(x.key==="Enter"||x.key===" "){x.preventDefault();go()}});return el}
@@ -824,6 +880,38 @@ function calSettings(){
   calDrawList();
 }
 
+/* ---- Mises à jour de l’application (modèle : Odyssée) ---- */
+const majPlusRecente=(a,b)=>{const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);return false};
+let majTouche=false,majDerniere=0,majEnCours=false;
+["pointerdown","keydown","wheel"].forEach(t=>addEventListener(t,()=>{majTouche=true},{capture:true,passive:true}));
+async function majChercher(){const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("site injoignable ("+r.status+")");
+  const v=String((await r.json()).version);return majPlusRecente(v,VERSION)?v:null}
+async function majAppliquer(){
+  const b=document.getElementById("majBand");if(b){b.disabled=true;b.textContent="Mise à jour en cours…"}
+  const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(!reg)return location.reload();
+  let fait=false;const go=()=>{if(!fait){fait=true;location.reload()}};
+  navigator.serviceWorker.addEventListener("controllerchange",go);try{await reg.update()}catch(e){}setTimeout(go,4000)}
+function majBandeau(v){let b=document.getElementById("majBand");
+  if(!v){if(b)b.remove();return}
+  if(!b){b=document.createElement("button");b.type="button";b.id="majBand";b.onclick=majAppliquer;document.body.appendChild(b)}
+  b.innerHTML=`<span>Version ${esc(v)} disponible</span><b>Redémarrer</b>`}
+async function majAuto(force){
+  if(majEnCours||navigator.onLine===false||(!force&&Date.now()-majDerniere<3600000))return;
+  majEnCours=true;majDerniere=Date.now();
+  try{const v=await majChercher();
+    if(!v)majBandeau(null);
+    else{const essai=readLS("maj"); /* une seule tentative automatique par version : jamais de rechargement en boucle */
+      if(!majTouche&&!inDetail&&essai!==v){localStorage.setItem(LS+"maj",JSON.stringify(v));majAppliquer()}else majBandeau(v)}}
+  catch(e){}finally{majEnCours=false}}
+async function majVerifier(){
+  const b=document.getElementById("maj-btn"),m=document.getElementById("maj-msg"),dire=(t,ok)=>{m.textContent=t;m.className="msg "+(ok?"ok":"err")};
+  if(navigator.onLine===false)return dire("Pas de connexion : réessaie quand tu seras en ligne.",false);
+  b.disabled=true;dire("Recherche…",true);
+  try{const v=await majChercher();majBandeau(v);dire(v?"Version "+v+" disponible : touche « Redémarrer » en bas de l’écran.":"✔ Tu as la dernière version ("+VERSION+").",true)}
+  catch(e){dire("Recherche impossible : "+e.message,false)}finally{b.disabled=false}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){majTouche=false;setTimeout(majAuto,1500)}});
+addEventListener("online",()=>majAuto());setTimeout(()=>majAuto(true),4000);
+
 /* ---- Actualisation automatique (changement d'heure ou de jour) ---- */
 function refreshNow(){
   const wasHome=key(base)===key(home);today=new Date();home=homeWeek(today);
@@ -842,10 +930,10 @@ async function fetchPublished(){try{
   const cur=readLS("publie");if(cur&&cur.meta&&cur.meta.ts===j.meta.ts)return;
   try{localStorage.setItem(LS+"publie",JSON.stringify(j))}catch(e){}
   chooseData();if(!inDetail){render();renderPage()}}catch(e){}}
-fetchPublished();
+fetchPublished();fetchDrive();
 /* Demande à Chrome de ne pas effacer les données de l’appli quand il fait de la place */
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")fetchPublished()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){fetchPublished();fetchDrive()}});
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 </script>
 </body>
